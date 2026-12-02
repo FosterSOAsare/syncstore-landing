@@ -61,7 +61,7 @@ The project is made of three apps plus a marketing site:
 
 ## Screenshots
 
-> All screenshots use a sample business, **Demo Mart**, with seeded sample data. The store app's dashboard shows placeholder figures for now.
+> All screenshots use a sample business, **Demo Mart**, with seeded sample data.
 
 ### Website
 
@@ -203,6 +203,10 @@ The project is made of three apps plus a marketing site:
 - An owner (super admin) with full access
 - New staff get an email with a sign‑in link and the branches they work in
 
+**Plans**
+- **Free**, **Professional** and **Enterprise** plans, with branch and user limits checked on the device and again on the server
+- A subscription page for the owner: current plan and usage, choose a plan (monthly or annual), review, then payment (online payment isn't connected yet)
+
 </td><td width="50%" valign="top">
 
 **Offline‑first**
@@ -210,6 +214,7 @@ The project is made of three apps plus a marketing site:
 - A full local copy of the business in **IndexedDB**, encrypted with AES‑256 via `dexie-encrypted`
 - Every change goes into an outbox, and is sent automatically when the device is back online
 - Other devices are told about changes straight away over WebSockets, and download only what changed
+- Signing out needs a connection, so changes waiting on the device are sent first
 
 **Setup app**
 - Sign up, email confirmation, sign in and password reset
@@ -335,7 +340,7 @@ Besides create and update, devices can send `approve`, `reject`, `fulfill`, `can
 - **Sending the same new record twice saves it once.** New records use a UUID made on the device, so a change re‑sent after a bad connection doesn't duplicate anything.
 - **Server time is the official time.** The device's clock is kept only as a note.
 - **Devices only download their own organization's data**, and every change is checked against the sender's organization.
-- **Plan and expiry are set only by the server**, never taken from a device.
+- **Plan and expiry are set only by the server**, never taken from a device. The server also enforces each plan's branch and user limits, so a device that skips the app's own check can't get past them.
 - **Passwords are hashed with bcrypt.** Reset links expire after 1 hour and work once. Email confirmation links expire after 24 hours.
 - **Tokens have one job each.** A reset or confirmation link token can't be used to sign in or to open a socket.
 
@@ -398,7 +403,7 @@ sync-store/
 
 - **Node.js 22 LTS** (20.19 or newer) and npm
 - **PostgreSQL 14+**
-- **Redis 6+**, local or hosted (e.g. Upstash, using its `rediss://` TCP URL)
+- **Redis 6+**, local or hosted (e.g. Upstash, using its `rediss://` TCP URL). On Windows without Docker, Memurai works as a local Redis (see the [server guide](https://github.com/FosterSOAsare/sync-store-server/blob/master/DEVELOPERS.md#3-start-redis)).
 - (Optional) **SMTP** credentials, e.g. Gmail with an App Password. Without them, emails and their links are written to the server log.
 - (Optional) A **Cloudinary** account for logo uploads. Everything else works without it.
 
@@ -545,6 +550,8 @@ Authenticated routes need an `Authorization: Bearer <sign-in JWT>` header.
 | `POST` | `/organizations` | Signed in | Create the user's organization (email must be confirmed) |
 | `GET` / `PATCH` | `/organizations/me` | Signed in | Read or update the organization's settings |
 | `PATCH` | `/organizations/me/default-user-password` | Signed in | Set the default password for new staff |
+| `GET` | `/organizations/me/subscription` | Owner | Current plan, end date, branch and user usage, and every plan with its prices |
+| `POST` | `/organizations/me/subscription/checkout` | Owner | `{ plan, billing_cycle }`: check and price a plan change. Payment isn't connected yet, so the plan stays as it is |
 | `POST` | `/uploads/logo` | Signed in | Upload a logo (PNG, JPG, WebP or GIF, max 2 MB). Returns `{ url }` |
 | `POST` | `/demo-requests` | Public | "Request a demo" form from the website |
 
@@ -581,13 +588,13 @@ Connect with `auth: { token: <sign-in JWT> }`.
 
 **Working from start to finish:** sign‑up with email confirmation · password reset · the 5‑step setup wizard and organization page · logo uploads · offline sales, inventory, customers and suppliers · branch‑to‑branch stock requests · two‑way sync with chunked downloads and live change notifications · server‑side pricing and stock checks · transactional emails · rate limiting.
 
-**Placeholders:** the store app's **dashboard** and **reports** pages show sample data and aren't connected to real figures yet.
+**Plans:** the Free, Professional and Enterprise plans, their branch and user limits, and the owner's subscription page work. **Online payment isn't connected yet**, so checkout stops before payment and plans are changed by hand on the server.
 
 **Ideas for later:**
-- Connect the dashboard and reports to real sales and stock data
+- Connect a payment provider, and end the Free plan after its 6 months
+- Tell the user when the server refuses a change, and remove it from the device's outbox
 - Check staff roles and branch permissions on the server for every change, not just in the app
 - Download only the branches a device's user works in, and page large downloads
-- Paid plans and billing
 - Unit and end‑to‑end tests
 
 ---
