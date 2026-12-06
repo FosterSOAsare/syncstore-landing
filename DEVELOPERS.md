@@ -64,7 +64,7 @@ Errors from the API come back to the browser as a generic 502 message; details a
 
 ## Placeholders
 
-Social links, the phone number (text and `tel:` don't match), the support email and the marketing numbers (500+ businesses, 4.9 rating, 98% retention) are placeholders. They're tracked in [TODO.md](../TODO.md).
+Social links, the support email and the marketing numbers (500+ businesses, 4.9 rating, 98% retention) are placeholders. They're tracked in [TODO.md](../TODO.md).
 
 ## Screenshots
 

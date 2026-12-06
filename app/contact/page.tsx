@@ -40,7 +40,7 @@ export default function ContactPage() {
             </a>
 
             <a
-              href="tel:+1234567890"
+              href="tel:+233550529015"
               className="p-6 rounded-2xl border border-gray-200 hover:border-primary/50 hover:shadow-md transition-all"
             >
               <Phone className="w-8 h-8 text-primary mb-4" />
