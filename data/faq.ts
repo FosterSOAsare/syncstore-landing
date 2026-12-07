@@ -65,7 +65,7 @@ const categories = [
       {
         question: "What's the difference between Professional and Enterprise?",
         answer:
-          "Enterprise ($149/month) includes everything in Professional plus unlimited branches and users, advanced role-based permissions, custom workflows, advanced analytics, priority phone support, and a dedicated account manager.",
+          "Enterprise ($149/month) includes everything in Professional plus unlimited branches and users, advanced role-based permissions, advanced analytics, priority phone support, and a dedicated account manager.",
       },
       {
         question: "Can I switch plans anytime?",
