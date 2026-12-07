@@ -13,7 +13,11 @@ import {
 } from "lucide-react";
 import { motion } from "framer-motion";
 import Image from "next/image";
-import { BRANCH_COUNTS, BUSINESS_TYPES } from "@/lib/demoRequest";
+import {
+  BRANCH_COUNTS,
+  BUSINESS_TYPES,
+  demoRequestSchema,
+} from "@/lib/demoRequest";
 
 const emptyForm = {
   fullName: "",
@@ -34,6 +38,8 @@ export default function DemoContent() {
     "idle" | "success" | "error"
   >("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  // What's wrong with each field, shown under it (checked before sending)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -44,11 +50,27 @@ export default function DemoContent() {
       ...formData,
       [e.target.name]: e.target.value,
     });
+    if (fieldErrors[e.target.name]) {
+      setFieldErrors({ ...fieldErrors, [e.target.name]: "" });
+    }
   };
 
   // Sends the request to our API route, which saves it on the server
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // The same checks the API route makes, so mistakes show under their field
+    const parsed = demoRequestSchema.safeParse(formData);
+    if (!parsed.success) {
+      const errors: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        const field = String(issue.path[0]);
+        errors[field] ??= issue.message;
+      }
+      setFieldErrors(errors);
+      return;
+    }
+    setFieldErrors({});
     setIsSubmitting(true);
     setSubmitStatus("idle");
 
@@ -246,7 +268,7 @@ export default function DemoContent() {
               </motion.div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} noValidate className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label
@@ -266,6 +288,7 @@ export default function DemoContent() {
                     className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
                     placeholder="John Doe"
                   />
+                  <FieldError message={fieldErrors.fullName} />
                 </div>
                 <div>
                   <label
@@ -285,6 +308,7 @@ export default function DemoContent() {
                     className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
                     placeholder="john@company.com"
                   />
+                  <FieldError message={fieldErrors.email} />
                 </div>
               </div>
 
@@ -307,6 +331,7 @@ export default function DemoContent() {
                     className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
                     placeholder="+233..."
                   />
+                  <FieldError message={fieldErrors.phone} />
                 </div>
                 <div>
                   <label
@@ -326,6 +351,7 @@ export default function DemoContent() {
                     className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
                     placeholder="Company Ltd."
                   />
+                  <FieldError message={fieldErrors.company} />
                 </div>
               </div>
 
@@ -351,6 +377,7 @@ export default function DemoContent() {
                     </option>
                   ))}
                 </select>
+                <FieldError message={fieldErrors.businessType} />
               </div>
 
               <div>
@@ -431,4 +458,10 @@ export default function DemoContent() {
       </div>
     </div>
   );
+}
+
+// A field's error, under the field
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return <p className="mt-1 text-sm text-red-600">{message}</p>;
 }
