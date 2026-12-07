@@ -55,7 +55,7 @@ const categories = [
       {
         question: "Is there a free plan?",
         answer:
-          "Yes! We offer a free plan for 6 months that includes core inventory management for a single branch. However, the free plan does not include syncing capabilities—meaning you can't sync data between devices or branches. To access multi-branch support, real-time sync, and advanced features, you'll need to upgrade to a paid plan.",
+          "Yes! The free plan lasts 6 months and covers one branch and one user: inventory, product variants, sales & POS, customers with credit tracking, and suppliers. Your data syncs to the cloud just like on paid plans. Reports, more branches and users, and stock requests between branches come with a paid plan.",
       },
       {
         question: "What's included in the Professional plan?",
@@ -65,7 +65,7 @@ const categories = [
       {
         question: "What's the difference between Professional and Enterprise?",
         answer:
-          "Enterprise ($149/month) includes everything in Professional plus unlimited branches and users, advanced role-based permissions, custom workflows, advanced analytics, priority phone support, and a dedicated account manager.",
+          "Enterprise ($149/month) includes everything in Professional plus unlimited branches and users, advanced role-based permissions, advanced analytics, priority phone support, and a dedicated account manager.",
       },
       {
         question: "Can I switch plans anytime?",

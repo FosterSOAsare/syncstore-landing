@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Twitter, Linkedin, Github, Facebook, Mail, Phone } from "lucide-react";
+// Twitter, Linkedin, Github and Facebook are for the social links, commented out below
+import { Mail, Phone } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 export default function Footer() {
@@ -25,6 +26,7 @@ export default function Footer() {
               Offline-first inventory management for modern retail and
               distribution businesses.
             </p>
+            {/* Social links: hidden until the real profile URLs exist (they pointed at #twitter etc.)
             <div className="flex gap-4">
               <a
                 href="#twitter"
@@ -55,6 +57,7 @@ export default function Footer() {
                 <Facebook className="w-4 h-4" />
               </a>
             </div>
+            */}
           </div>
 
           {/* Product Column */}
