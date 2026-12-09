@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { emailSchema, phoneSchema } from "./contact";
 
 // Must match the server's CreateDemoRequestDto
 export const BUSINESS_TYPES = [
@@ -19,8 +20,8 @@ const businessTypeValues = BUSINESS_TYPES.map((type) => type.value) as [
 
 export const demoRequestSchema = z.object({
   fullName: z.string().trim().min(1, "Please enter your name").max(120),
-  email: z.string().trim().email("Please enter a valid email").max(254),
-  phone: z.string().trim().min(5, "Please enter your phone number").max(40),
+  email: emailSchema,
+  phone: phoneSchema.pipe(z.string().max(40, "Phone number is too long")),
   company: z.string().trim().min(1, "Please enter your company name").max(160),
   businessType: z.enum(businessTypeValues, {
     message: "Please select your business type",
